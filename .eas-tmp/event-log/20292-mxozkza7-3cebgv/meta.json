@@ -1,0 +1,23 @@
+{
+  "format": "v0-jsonl",
+  "pid": 20292,
+  "startedAt": 1797356380831,
+  "command": "expo config",
+  "cwd": "C:\\Users\\Gabrielle\\Documents\\Geladeira_da_Fome",
+  "maxSegments": 3,
+  "socket": "\\\\.\\pipe\\event-log-20292-mxozkza7-3cebgv-live",
+  "ipcSocket": "\\\\.\\pipe\\event-log-20292-mxozkza7-3cebgv-ipc",
+  "origin": {
+    "argv": [
+      "C:\\Users\\Gabrielle\\Documents\\Geladeira_da_Fome\\node_modules\\expo\\bin\\cli",
+      "config",
+      "--json"
+    ],
+    "execPath": "C:\\Program Files\\nodejs\\node.exe",
+    "cwd": "C:\\Users\\Gabrielle\\Documents\\Geladeira_da_Fome",
+    "ppid": 14148
+  },
+  "metadata": {
+    "version": "58.1.25"
+  }
+}

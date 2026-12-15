@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "Geladeira Michelin",
+    "slug": "MasterChef-na-Geladeira",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/logo.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FF3C00"
+    },
+    "android": {
+      "package": "com.g2j.geladeiragichelin",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/logo.png",
+        "backgroundColor": "#FF3C00"
+      }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "b3448648-df69-4c2e-bbd8-e1667883d265"
+      }
+    }
+  }
+}
