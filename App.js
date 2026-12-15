@@ -138,6 +138,12 @@ export default function App() {
   const [usuarioInput, setUsuarioInput] = useState('');
   const [senhaInput, setSenhaInput] = useState('');
 
+  // --- Estados de Edicao da Conta (UPDATE no Supabase) ---
+  const [editandoConta, setEditandoConta] = useState(false);
+  const [novoUsuarioInput, setNovoUsuarioInput] = useState('');
+  const [novaSenhaInput, setNovaSenhaInput] = useState('');
+  const [salvandoConta, setSalvandoConta] = useState(false);
+
   // --- Navegacao da Tela Principal ('buscar' | 'salvas' | 'conta') ---
   const [abaAtiva, setAbaAtiva] = useState('buscar');
 
@@ -355,9 +361,76 @@ export default function App() {
     }
   }
 
+  function abrirEdicaoConta() {
+    setNovoUsuarioInput(usuarioLogado?.usuario || '');
+    setNovaSenhaInput('');
+    setEditandoConta(true);
+  }
+
+  async function atualizarDadosConta() {
+    if (!usuarioLogado) return;
+
+    const usuarioLimpo = novoUsuarioInput.trim();
+    if (!usuarioLimpo || !novaSenhaInput.trim()) {
+      Alert.alert('Atencao', 'Preencha o novo nome de usuario e a nova senha!');
+      return;
+    }
+
+    setSalvandoConta(true);
+    try {
+      const { data: conflito } = await supabase
+        .from('usuario')
+        .select('id')
+        .eq('usuario', usuarioLimpo)
+        .neq('id', usuarioLogado.id)
+        .maybeSingle();
+
+      if (conflito) {
+        Alert.alert('Ops!', 'Este nome de usuario ja esta em uso por outra conta.');
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from('usuario')
+        .update({
+          usuario: usuarioLimpo,
+          senha: novaSenhaInput,
+        })
+        .eq('id', usuarioLogado.id)
+        .select('id, usuario, senha')
+        .single();
+
+      if (error) throw error;
+
+      const usuarioAtualizado = data || {
+        ...usuarioLogado,
+        usuario: usuarioLimpo,
+        senha: novaSenhaInput,
+      };
+
+      setUsuarioLogado(usuarioAtualizado);
+      setUsuarioInput(usuarioAtualizado.usuario);
+
+      const usuarioSalvoStorage = await AsyncStorage.getItem('@usuario_salvo');
+      if (usuarioSalvoStorage) {
+        await AsyncStorage.setItem('@usuario_salvo', usuarioAtualizado.usuario);
+      }
+
+      setEditandoConta(false);
+      setNovaSenhaInput('');
+      Alert.alert('Atualizado!', 'Seus dados cadastrais foram atualizados com sucesso.');
+    } catch (err) {
+      Alert.alert('Erro ao atualizar', err.message);
+    } finally {
+      setSalvandoConta(false);
+    }
+  }
+
   function fazerLogout() {
     pararNaracao();
     pararTimer();
+    setEditandoConta(false);
+    setNovaSenhaInput('');
     setReceitaSelecionada(null);
     setVeioDeSalvas(false);
     setUsuarioLogado(null);
@@ -392,6 +465,8 @@ export default function App() {
               await AsyncStorage.removeItem('@usuario_salvo');
               pararNaracao();
               pararTimer();
+              setEditandoConta(false);
+              setNovaSenhaInput('');
               setReceitaSelecionada(null);
               setVeioDeSalvas(false);
               setReceitasSalvas([]);
@@ -847,6 +922,7 @@ export default function App() {
           onPress={() => {
             pararNaracao();
             pararTimer();
+            setEditandoConta(false);
             setReceitaSelecionada(null);
             setVeioDeSalvas(false);
             setAbaAtiva('buscar');
@@ -869,6 +945,7 @@ export default function App() {
           onPress={() => {
             pararNaracao();
             pararTimer();
+            setEditandoConta(false);
             setReceitaSelecionada(null);
             setVeioDeSalvas(false);
             setAbaAtiva('salvas');
@@ -1152,6 +1229,61 @@ export default function App() {
             </View>
             <Text style={styles.dicaTexto}>Usuario conectado: {usuarioLogado.usuario}</Text>
 
+            {!editandoConta ? (
+              <BotaoAnimado style={styles.botaoBiometria} onPress={abrirEdicaoConta}>
+                <Text style={styles.textoBotaoBiometria}>Editar Usuario e Senha</Text>
+              </BotaoAnimado>
+            ) : (
+              <View style={styles.boxEdicaoConta}>
+                <View style={styles.inputContainer}>
+                  <Text style={styles.rotuloInput}>Novo Usuario</Text>
+                  <TextInput
+                    style={styles.input}
+                    placeholder="Digite o novo usuario"
+                    placeholderTextColor="#999"
+                    value={novoUsuarioInput}
+                    onChangeText={setNovoUsuarioInput}
+                    autoCapitalize="none"
+                  />
+                </View>
+
+                <View style={styles.inputContainer}>
+                  <Text style={styles.rotuloInput}>Nova Senha</Text>
+                  <TextInput
+                    style={styles.input}
+                    placeholder="Digite a nova senha"
+                    placeholderTextColor="#999"
+                    secureTextEntry
+                    value={novaSenhaInput}
+                    onChangeText={setNovaSenhaInput}
+                    autoCapitalize="none"
+                  />
+                </View>
+
+                <View style={styles.linhaAcoes}>
+                  <BotaoAnimado
+                    style={styles.botaoAcao}
+                    onPress={atualizarDadosConta}
+                    disabled={salvandoConta}
+                  >
+                    <Text style={styles.textoBotaoPequeno}>
+                      {salvandoConta ? 'Salvando...' : 'Salvar Alteracoes'}
+                    </Text>
+                  </BotaoAnimado>
+
+                  <BotaoAnimado
+                    style={styles.botaoSecundarioAcao}
+                    onPress={() => {
+                      setEditandoConta(false);
+                      setNovaSenhaInput('');
+                    }}
+                  >
+                    <Text style={styles.textoBotaoSecundario}>Cancelar</Text>
+                  </BotaoAnimado>
+                </View>
+              </View>
+            )}
+
             <BotaoAnimado style={styles.botaoLogout} onPress={fazerLogout}>
               <View style={styles.conteudoBotaoInline}>
                 <IconeApp source={ICONES.sair} size={16} tintColor="#FFF" />
@@ -1368,6 +1500,15 @@ const styles = StyleSheet.create({
     color: '#666',
     marginBottom: 12,
   },
+  boxEdicaoConta: {
+    backgroundColor: '#FAFAFA',
+    borderWidth: 1,
+    borderColor: '#EAEAEA',
+    borderRadius: 10,
+    padding: 12,
+    marginTop: 6,
+    marginBottom: 8,
+  },
   boxTimerReceita: {
     backgroundColor: '#FFF7F4',
     borderWidth: 1,
@@ -1540,6 +1681,7 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     borderRadius: 8,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   botaoSecundarioAcao: {
     flex: 1,
@@ -1549,6 +1691,7 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     borderRadius: 8,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   botaoPerigoAcao: {
     flex: 1,
@@ -1556,6 +1699,7 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     borderRadius: 8,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   textoBotaoSecundario: {
     color: COR_PRIMARIA,

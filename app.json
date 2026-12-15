@@ -4,17 +4,17 @@
     "slug": "MasterChef-na-Geladeira",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/logo.png",
+    "icon": "./assets/logo_icon.png",
     "userInterfaceStyle": "light",
     "splash": {
-      "image": "./assets/logo.png",
+      "image": "./assets/logo_icon.png",
       "resizeMode": "contain",
       "backgroundColor": "#FF3C00"
     },
     "android": {
       "package": "com.g2j.geladeiragichelin",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/logo.png",
+        "foregroundImage": "./assets/logo_icon.png",
         "backgroundColor": "#FF3C00"
       }
     },
